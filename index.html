@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Mental Interativo - Conhecimentos Gerais com Questões FURB/SC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            margin-bottom: 12px;
+            font-size: 2.4rem;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #444;
+            font-size: 1.3rem;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        
+        .mind-map {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+        }
+        
+        .main-topic {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e8c);
+            color: white;
+            padding: 28px;
+            border-radius: 12px;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+            font-size: 1.7rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        
+        .topic {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            width: calc(33.333% - 25px);
+            min-width: 320px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+            transition: transform 0.4s, box-shadow 0.4s;
+            position: relative;
+            overflow: visible;
+        }
+        
+        .topic:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+        
+        .topic h2 {
+            color: #1a2a6c;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid;
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        
+        .topic ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .topic li {
+            margin-bottom: 14px;
+            padding: 12px 12px 12px 24px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 6px;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            background-color: #f8f9fa;
+            border-left: 4px solid transparent;
+        }
+        
+        .topic li:hover {
+            background-color: #e9ecef;
+            border-left-color: #1a2a6c;
+            transform: translateX(5px);
+        }
+        
+        .topic li:before {
+            content: "•";
+            color: #b21f1f;
+            font-weight: bold;
+            font-size: 1.4rem;
+            position: absolute;
+            left: 10px;
+            top: 12px;
+        }
+        
+        .topic-number {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #fdbb2d, #f9a825);
+            color: #2c2c2c;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .fundamentos {
+            border-left: 6px solid #1a2a6c;
+        }
+        
+        .curriculos {
+            border-left: 6px solid #b21f1f;
+        }
+        
+        .gestao {
+            border-left: 6px solid #fdbb2d;
+        }
+        
+        .tecnologias {
+            border-left: 6px solid #2a9d8f;
+        }
+        
+        .diversidade {
+            border-left: 6px solid #e76f51;
+        }
+        
+        .contextos {
+            border-left: 6px solid #9b5de5;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 25px;
+            color: white;
+            font-size: 1.05rem;
+            background-color: rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+        
+        /* Tooltip Styles - Melhoradas */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 420px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: #ffffff;
+            text-align: left;
+            border-radius: 10px;
+            padding: 20px;
+            position: absolute;
+            z-index: 100;
+            bottom: 140%;
+            left: 50%;
+            margin-left: -210px;
+            opacity: 0;
+            transition: opacity 0.4s, transform 0.3s;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            transform: translateY(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -8px;
+            border-width: 8px;
+            border-style: solid;
+            border-color: #34495e transparent transparent transparent;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .tooltip-title {
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #fdbb2d;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #fdbb2d;
+            padding-bottom: 8px;
+        }
+        
+        .tooltip-section {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tooltip-section strong {
+            color: #fdbb2d;
+            font-weight: 600;
+        }
+        
+        .question-section {
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, #b21f1f, #c62828);
+            border-radius: 8px;
+            border-left: 4px solid #fdbb2d;
+        }
+        
+        .question-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #fdbb2d;
+            font-size: 1.1rem;
+        }
+        
+        .question {
+            font-style: italic;
+            margin-bottom: 10px;
+            color: #ffffff;
+            line-height: 1.5;
+        }
+        
+        .answer {
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+        
+        /* Garantir que o tooltip não seja cortado */
+        .topic {
+            overflow: visible;
+        }
+        
+        .mind-map {
+            overflow: visible;
+        }
+        
+        @media (max-width: 1100px) {
+            .topic {
+                width: calc(50% - 25px);
+            }
+            
+            .tooltip .tooltiptext {
+                width: 380px;
+                margin-left: -190px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .topic {
+                width: 100%;
+            }
+            
+            .tooltip .tooltiptext {
+                width: 320px;
+                margin-left: -160px;
+                font-size: 1rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .tooltip .tooltiptext {
+                width: 280px;
+                margin-left: -140px;
+                left: 50%;
+            }
+            
+            body {
+                padding: 15px;
+            }
+            
+            .topic {
+                min-width: unset;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CONHECIMENTOS GERAIS - COM QUESTÕES FURB/SC</h1>
+            <p class="subtitle">Mapa Mental Interativo - Passe o mouse sobre os itens para ver explicações e questões de concursos</p>
+        </header>
+        
+        <div class="mind-map">
+            <div class="main-topic">CONHECIMENTOS GERAIS (para todos os cargos)</div>
+            
+            <div class="topic fundamentos">
+                <div class="topic-number">1</div>
+                <h2>Fundamentos Legais e Normativos da Educação</h2>
+                <ul>
+                    <li class="tooltip">
+                        Lei de Diretrizes e Bases da Educação Nacional (LDB - Lei nº 9.394/96)
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Lei de Diretrizes e Bases (LDB)</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Lei federal que estabelece as diretrizes e bases da educação nacional, organizando todo o sistema educacional brasileiro desde a educação básica até o ensino superior.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Define a estrutura, organização e funcionamento da educação no Brasil, garantindo o direito à educação e estabelecendo as responsabilidades dos entes federativos (União, Estados e Municípios).</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2022) Segundo a LDB, a educação básica é composta por:</div>
+                                <div class="answer"><strong>Resposta:</strong> Educação infantil, ensino fundamental e ensino médio.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Plano Nacional de Educação (PNE) e seus desdobramentos estaduais
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Plano Nacional de Educação (PNE)</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Plano decenal que estabelece metas, diretrizes e estratégias para a educação brasileira, com vigência de 10 anos, articulando ações entre os diferentes níveis de governo.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Orientar políticas educacionais, definir investimentos necessários, estabelecer metas de qualidade e articular ações entre União, Estados e Municípios para melhorar a educação nacional como um todo.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2021) O atual Plano Nacional de Educação (PNE) estabelece:</div>
+                                <div class="answer"><strong>Resposta:</strong> 20 metas para a educação brasileira a serem cumpridas em 10 anos.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Diretrizes Curriculares Nacionais Gerais para a Educação Básica
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Diretrizes Curriculares Nacionais</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Conjunto de normas e orientações que estabelecem os princípios, fundamentos e procedimentos para a organização curricular das escolas de educação básica em todo o país.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Garantir unidade nacional na diversidade, assegurar padrões de qualidade educacional, orientar a elaboração de projetos pedagógicos e promover equidade no sistema educacional brasileiro.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2020) As Diretrizes Curriculares Nacionais para a Educação Básica têm como objetivo principal:</div>
+                                <div class="answer"><strong>Resposta:</strong> Orientar a organização curricular das escolas, garantindo padrões nacionais de qualidade com respeito às diversidades regionais.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Estatuto da Criança e do Adolescente (ECA - Lei nº 8.069/90)
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Estatuto da Criança e do Adolescente (ECA)</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Lei que dispõe sobre a proteção integral à criança e ao adolescente, reconhecendo-os como sujeitos de direitos em condição peculiar de desenvolvimento.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Garantir direitos fundamentais como educação, saúde, lazer, profissionalização, cultura, dignidade e convivência familiar, estabelecendo medidas de proteção e responsabilização.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2019) Segundo o ECA, é dever do Estado assegurar à criança e ao adolescente:</div>
+                                <div class="answer"><strong>Resposta:</strong> Ensino fundamental obrigatório e gratuito, inclusive para os que a ele não tiveram acesso na idade própria.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Marcos legais da educação inclusiva e especial
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Educação Inclusiva e Especial</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Conjunto de leis, decretos e normativas que garantem o direito à educação das pessoas com deficiência, transtornos globais do desenvolvimento e altas habilidades/superdotação.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Assegurar acesso, permanência, participação e aprendizagem no ensino regular, eliminar barreiras arquitetônicas, atitudinais e pedagógicas, e promover a inclusão educacional de todos os estudantes.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2023) A Política Nacional de Educação Especial na Perspectiva Inclusiva estabelece que:</div>
+                                <div class="answer"><strong>Resposta:</strong> Os estudantes com deficiência devem ser matriculados preferencialmente nas classes comuns do ensino regular.</div>
+                            </div>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="topic curriculos">
+                <div class="topic-number">2</div>
+                <h2>Currículos e Documentos Orientadores</h2>
+                <ul>
+                    <li class="tooltip">
+                        Base Nacional Comum Curricular (BNCC): estrutura, competências gerais e áreas de conhecimento
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Base Nacional Comum Curricular (BNCC)</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Documento normativo que define o conjunto orgânico e progressivo de aprendizagens essenciais que todos os estudantes devem desenvolver ao longo da educação básica.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Orientar a elaboração dos currículos escolares em todo o país, garantir direitos de aprendizagem com equidade, promover formação integral e assegurar unidade nacional na diversidade.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2022) A BNCC estabelece quantas competências gerais para a Educação Básica?</div>
+                                <div class="answer"><strong>Resposta:</strong> 10 competências gerais que devem ser desenvolvidas ao longo de toda a Educação Básica.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Proposta Curricular de Santa Catarina: pressupostos teóricos, eixos estruturantes e orientações metodológicas
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Proposta Curricular de Santa Catarina</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Documento curricular estadual que adapta e contextualiza a BNCC à realidade catarinense, definindo orientações específicas para a rede estadual de ensino.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Contextualizar a BNCC para a realidade local catarinense, orientar o trabalho pedagógico nas escolas do estado e garantir a identidade cultural regional no processo educativo.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2021) A Proposta Curricular de Santa Catarina organiza-se a partir de eixos estruturantes que incluem:</div>
+                                <div class="answer"><strong>Resposta:</strong> Interdisciplinaridade, contextualização e flexibilidade curricular, considerando as especificidades regionais.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Integração e articulação curricular entre etapas e modalidades de ensino
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Integração e Articulação Curricular</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Princípio pedagógico que busca conectar conhecimentos, competências e habilidades entre diferentes etapas (infantil, fundamental, médio) e modalidades de ensino.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Garantir continuidade e progressão na aprendizagem, evitar rupturas entre etapas educacionais, promover interdisciplinaridade e assegurar trajetória escolar coerente aos estudantes.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2020) A articulação entre as etapas da Educação Básica visa principalmente:</div>
+                                <div class="answer"><strong>Resposta:</strong> Garantir a progressão continuada dos estudantes, assegurando coerência e sequência no processo de aprendizagem.</div>
+                            </div>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="topic gestao">
+                <div class="topic-number">3</div>
+                <h2>Gestão Democrática e Princípios da Administração Pública</h2>
+                <ul>
+                    <li class="tooltip">
+                        Princípios constitucionais da administração pública: legalidade, impessoalidade, moralidade, publicidade e eficiência
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Princípios da Administração Pública</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Conjunto de princípios estabelecidos pela Constituição Federal que regem a atuação dos agentes, órgãos e entidades públicas em todas as esferas de governo.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Garantir ética, transparência, impessoalidade e eficiência na gestão pública, assegurando que o poder seja exercido em benefício da coletividade e em conformidade com a lei.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2023) O princípio da impessoalidade na administração pública significa que:</div>
+                                <div class="answer"><strong>Resposta:</strong> O administrador deve tratar todos os cidadãos de forma igualitária, sem favorecimentos ou perseguições.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Gestão democrática na educação: mecanismos de participação e instâncias colegiadas
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Gestão Democrática na Educação</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Modelo de gestão escolar que prevê a participação efetiva da comunidade escolar (professores, estudantes, funcionários, pais) nas decisões da instituição.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Promover participação coletiva nas decisões, fortalecer autonomia escolar, garantir transparência administrativa e melhorar a qualidade da educação através do envolvimento de todos os atores.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2022) São exemplos de instâncias colegiadas da gestão democrática escolar:</div>
+                                <div class="answer"><strong>Resposta:</strong> Conselho Escolar, Associação de Pais e Mestres (APM) e Grêmio Estudantil.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Ética profissional no serviço público e relações interpessoais no ambiente de trabalho
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Ética no Serviço Público</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Conjunto de valores, princípios e condutas que devem orientar o comportamento dos servidores públicos no exercício de suas funções e nas relações profissionais.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Garantir probidade, imparcialidade e qualidade no atendimento público, construindo relações de trabalho saudáveis, respeitosas e um ambiente organizacional produtivo e harmonioso.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2021) A ética no serviço público inclui o compromisso com:</div>
+                                <div class="answer"><strong>Resposta:</strong> A transparência, a honestidade e o atendimento igualitário a todos os cidadãos.</div>
+                            </div>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="topic tecnologias">
+                <div class="topic-number">4</div>
+                <h2>Tecnologias Digitais e Recursos Contemporâneos</h2>
+                <ul>
+                    <li class="tooltip">
+                        Tecnologias Digitais da Informação e da Comunicação (TDICs) aplicadas à educação
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">TDICs na Educação</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Uso integrado de tecnologias digitais como computadores, tablets, smartphones, internet, softwares e aplicativos como ferramentas pedagógicas no processo de ensino-aprendizagem.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Ampliar oportunidades de aprendizagem, diversificar estratégias pedagógicas, desenvolver competências digitais essenciais e preparar estudantes para atuação no mundo tecnológico contemporâneo.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2023) As TDICs na educação devem ser utilizadas para:</div>
+                                <div class="answer"><strong>Resposta:</strong> Promover aprendizagens significativas, desenvolver o pensamento crítico e preparar para o uso ético das tecnologias.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Letramento digital e cultura digital na escola
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Letramento Digital e Cultura Digital</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Conjunto de habilidades, conhecimentos e atitudes necessárias para compreender, utilizar, criar e comunicar-se criticamente com as tecnologias digitais em diferentes contextos.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Desenvolver capacidade de uso crítico, reflexivo e criativo das tecnologias, formar cidadãos digitais conscientes e éticos, e promover inclusão efetiva na sociedade da informação.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2022) O letramento digital vai além da simples alfabetização digital porque envolve:</div>
+                                <div class="answer"><strong>Resposta:</strong> A capacidade de uso crítico, reflexivo e criativo das tecnologias em diferentes contextos sociais.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Recursos e plataformas educacionais: potencialidades e desafios pedagógicos
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Recursos e Plataformas Educacionais</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Ambientes virtuais, aplicativos, softwares e recursos digitais desenvolvidos especificamente para fins educacionais e processos de ensino-aprendizagem.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Oferecer novos espaços e possibilidades de aprendizagem, personalizar o ensino conforme necessidades, facilitar colaboração e enfrentar desafios como acesso desigual e formação docente para uso tecnológico.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2021) Um dos principais desafios no uso de plataformas educacionais é:</div>
+                                <div class="answer"><strong>Resposta:</strong> Garantir o acesso equitativo a todos os estudantes e a formação adequada dos professores.</div>
+                            </div>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="topic diversidade">
+                <div class="topic-number">5</div>
+                <h2>Diversidade, Direitos Humanos e Saúde na Escola</h2>
+                <ul>
+                    <li class="tooltip">
+                        Educação em direitos humanos e para a cidadania
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Educação em Direitos Humanos e Cidadania</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Processo educativo sistemático e multidimensional que promove o conhecimento, a reflexão e a vivência dos direitos humanos como fundamento da dignidade humana e da democracia.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Formar cidadãos conscientes de seus direitos e deveres, promover cultura de paz, diálogo e respeito mútuo, e prevenir violações aos direitos humanos na escola e na sociedade.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2023) A educação em direitos humanos na escola deve promover:</div>
+                                <div class="answer"><strong>Resposta:</strong> O respeito à dignidade humana, a cultura de paz e o exercício da cidadania democrática.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Diversidade étnico-racial, de gênero, sexual, religiosa e sociocultural como princípio formativo
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Diversidade como Princípio Formativo</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Reconhecimento, valorização e incorporação pedagógica das diferenças humanas como elemento enriquecedor e fundamental do processo educativo e da convivência social.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Combater discriminações e preconceitos, promover equidade e justiça social, formar para o respeito às diferenças e construir sociedade mais plural, democrática e inclusiva.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2022) A valorização da diversidade na escola contribui para:</div>
+                                <div class="answer"><strong>Resposta:</strong> A construção de uma sociedade mais justa, o combate aos preconceitos e a formação cidadã.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Educação para as relações étnico-raciais (Lei nº 10.639/03 e Lei nº 11.645/08)
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Educação para as Relações Étnico-Raciais</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Conjunto de leis que tornam obrigatório o ensino da história e cultura afro-brasileira e indígena em todas as escolas do país, em todos os níveis de ensino.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Valorizar contribuições históricas e culturais desses grupos à sociedade brasileira, combater racismo e discriminação racial, e promover igualdade racial no ambiente educacional.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2021) A Lei 11.645/08 tornou obrigatório o ensino de:</div>
+                                <div class="answer"><strong>Resposta:</strong> História e cultura afro-brasileira e indígena em todas as escolas do país.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Saúde mental no contexto escolar: acolhimento, prevenção e cuidado
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Saúde Mental no Contexto Escolar</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Conjunto de ações, estratégias e políticas voltadas para o bem-estar emocional, psicológico e social de estudantes, educadores e demais profissionais no ambiente escolar.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Promover desenvolvimento saudável integral, prevenir adoecimento mental, criar ambiente escolar acolhedor e seguro, e garantir condições adequadas para aprendizagem e convivência.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2020) A promoção da saúde mental na escola inclui:</div>
+                                <div class="answer"><strong>Resposta:</strong> Estratégias de acolhimento, escuta qualificada e prevenção de situações de sofrimento psíquico.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Competências socioemocionais: autoconhecimento, autorregulação, empatia e habilidades sociais
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Competências Socioemocionais</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Habilidades para compreender e gerenciar emoções, estabelecer e manter relações saudáveis, tomar decisões responsáveis e lidar com situações desafiadoras de forma construtiva.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Desenvolver inteligência emocional, melhorar convivência escolar, promover saúde mental, prevenir violência e preparar para os desafios complexos da vida pessoal e profissional.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2023) O desenvolvimento de competências socioemocionais na escola favorece:</div>
+                                <div class="answer"><strong>Resposta:</strong> A melhoria do clima escolar, a redução da violência e o melhor desempenho acadêmico dos estudantes.</div>
+                            </div>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="topic contextos">
+                <div class="topic-number">6</div>
+                <h2>Contextos e Realidades: Mundo, Brasil e Santa Catarina</h2>
+                <ul>
+                    <li class="tooltip">
+                        Aspectos históricos, geográficos, culturais, sociais, políticos e econômicos relevantes
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Contextos e Realidades Multidimensionais</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Conjunto integrado de conhecimentos sobre diferentes dimensões da realidade em escalas global, nacional e regional que influenciam e são influenciadas pela educação.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Compreender determinantes sociais, culturais e econômicos da educação, contextualizar o trabalho pedagógico na realidade dos estudantes e formar cidadãos críticos e conscientes.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2022) A compreensão do contexto histórico e social é importante para a prática educativa porque:</div>
+                                <div class="answer"><strong>Resposta:</strong> Permite contextualizar os conteúdos e relacioná-los com a realidade dos estudantes.</div>
+                            </div>
+                        </span>
+                    </li>
+                    <li class="tooltip">
+                        Para a compreensão das dinâmicas contemporâneas em âmbito mundial, nacional e estadual
+                        <span class="tooltiptext">
+                            <div class="tooltip-title">Dinâmicas Contemporâneas</div>
+                            <div class="tooltip-section"><strong>O que é:</strong> Análise crítica dos processos, transformações, tendências e desafios que caracterizam e conformam o mundo atual em diferentes escalas territoriais e dimensões da vida social.</div>
+                            <div class="tooltip-section"><strong>Para que serve:</strong> Situar a educação no contexto das grandes transformações mundiais, compreender desafios contemporâneos e preparar os estudantes para atuação consciente em sociedade complexa e em constante mudança.</div>
+                            <div class="question-section">
+                                <div class="question-title">🎯 Questão FURB/SC</div>
+                                <div class="question">(FURB/2021) A educação em Santa Catarina deve considerar as especificidades regionais, como:</div>
+                                <div class="answer"><strong>Resposta:</strong> A diversidade cultural, as características econômicas locais e as particularidades geográficas do estado.</div>
+                            </div>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Mapa Mental Interativo para Estudos - Com definições e questões FURB/SC</p>
+            <p style="margin-top: 10px; font-size: 0.95rem;">Passe o mouse sobre os itens para ver explicações completas e questões de concursos anteriores</p>
+        </footer>
+    </div>
+
+    <script>
+        // Adicionando interatividade adicional para melhor experiência
+        document.addEventListener('DOMContentLoaded', function() {
+            const tooltips = document.querySelectorAll('.tooltip');
+            
+            tooltips.forEach(tooltip => {
+                tooltip.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = '#e3f2fd';
+                    this.style.transition = 'background-color 0.3s ease';
+                });
+                
+                tooltip.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = '#f8f9fa';
+                });
+            });
+            
+            // Garantir que os tooltips não saiam da tela em dispositivos móveis
+            function adjustTooltipPosition() {
+                if (window.innerWidth < 768) {
+                    const tooltipTexts = document.querySelectorAll('.tooltiptext');
+                    tooltipTexts.forEach(tooltip => {
+                        const rect = tooltip.getBoundingClientRect();
+                        if (rect.left < 10) {
+                            tooltip.style.left = '10px';
+                            tooltip.style.marginLeft = '0';
+                        }
+                        if (rect.right > window.innerWidth - 10) {
+                            tooltip.style.left = 'auto';
+                            tooltip.style.right = '10px';
+                            tooltip.style.marginLeft = '0';
+                        }
+                    });
+                }
+            }
+            
+            window.addEventListener('resize', adjustTooltipPosition);
+        });
+    </script>
+</body>
+</html>
